@@ -1,3 +1,5 @@
+use crate::decode_hex::decode_hex; 
+
 static BASE64_DICTIONARY: &[u8; 64] =
     b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 
@@ -11,22 +13,7 @@ pub fn hex_to_base64(hex: &str) -> Result<String, &'static str> {
     }
 
     // transform the hex string in a binary string
-    let mut bytes: Vec<u8> = Vec::new();
-    for byte in hex.as_bytes() {
-        let normalized = match byte {
-            b'0'..=b'9' => byte - b'0',
-            b'a'..=b'f' => byte - b'a' + 10,
-            b'A'..=b'F' => byte - b'A' + 10,
-            _ => return Err(ERR_INVALID_HEX_STRING_CHAR),
-        };
-        bytes.push(normalized)
-    }
-    bytes = bytes
-        .as_chunks::<2>()
-        .0 // do not access the remainder, as the length is already proven to be even
-        .iter()
-        .map(|[byte1, byte2]| (byte1 << 4) + byte2)
-        .collect();
+    let bytes = decode_hex(hex)?;
 
     // transform the vector of bytes in a base64 string
     let mut base64 = String::new();
